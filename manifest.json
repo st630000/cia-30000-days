@@ -1,0 +1,17 @@
+{
+  "name": "3만일 날짜 계산기 — CIA-Church",
+  "short_name": "3만일 계산기",
+  "description": "생년월일로 남은 3만일의 인생을 100일 단위로 계산하고 구글 캘린더에 등록하세요.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#1e5b4c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

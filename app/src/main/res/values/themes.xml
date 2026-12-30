@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.CIA30000Days" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#1e5b4c</item>
+        <item name="android:navigationBarColor">#f6f4ef</item>
+    </style>
+</resources>

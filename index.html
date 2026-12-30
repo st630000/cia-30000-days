@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e5b4c" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>3만일 날짜 계산기 — CIA-Church</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #f0ede6;
+      --line: #e2ddd2;
+      --text: #1f2421;
+      --muted: #5c665f;
+      --accent: #1e5b4c;
+      --accent-hover: #17493d;
+      --accent-soft: #e6f0ec;
+      --gold: #b5841d;
+      --gold-soft: #fbf4e2;
+      --danger: #b5423a;
+      --radius: 16px;
+      --shadow: 0 8px 28px rgba(31, 36, 33, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.6vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr 1.1fr 0.85fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 860px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-actions {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(30, 91, 76, 0.12);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s, border-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .btn-secondary:hover {
+      background: #e7e3d9;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .btn-outline:hover {
+      background: var(--accent-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-icon {
+      padding: 6px 8px;
+      background: transparent;
+      color: var(--muted);
+    }
+    .btn-icon:hover {
+      background: #f5e6e5;
+      color: var(--danger);
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .check-label input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+
+    .saved-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .saved-bar-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 6px 4px 12px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .chip button.chip-select {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .chip button.chip-del {
+      padding: 2px 5px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      border-radius: 999px;
+    }
+    .chip button.chip-del:hover {
+      background: #e9d9d7;
+      color: var(--danger);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(31, 36, 33, 0.04);
+    }
+
+    .kpi.highlight {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi.highlight .kpi-label {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .kpi.highlight .kpi-sub {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .progress-wrap {
+      margin-top: 6px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 16px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2d7a66, #1e5b4c);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .pill {
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+    }
+    .pill.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .guide-box {
+      background: var(--accent-soft);
+      border: 1px solid #c6dcd4;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: none;
+    }
+    .guide-box.open {
+      display: block;
+    }
+    .guide-box ol {
+      margin: 8px 0 10px;
+      padding-left: 18px;
+    }
+    .guide-box li {
+      margin-bottom: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: #f5f3ee;
+      z-index: 1;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    tbody tr:hover {
+      background: #faf9f6;
+    }
+
+    tbody tr.major {
+      background: var(--gold-soft);
+    }
+    tbody tr.major:hover {
+      background: #f7eccd;
+    }
+
+    tbody tr.goal {
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .badge-gold {
+      background: #efe0b4;
+      color: #7c5607;
+    }
+    .badge-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .badge-soft {
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+
+    .gcal-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #c6dcd4;
+      background: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .gcal-link:hover {
+      background: var(--accent-soft);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .notice {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2421;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 99;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .card { box-shadow: none; border-color: #ccc; }
+      .table-wrap { max-height: none; overflow: visible; }
+      .container { padding: 0; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-eyebrow">CIA-Church · 30,000 Days Life Tracker</div>
+        <h1>3만일 날짜 계산기</h1>
+        <p class="subtitle">생년월일로 남은 3만일의 인생을 100일 단위로 계산하고, 구글 캘린더에 바로 등록하세요.</p>
+      </div>
+      <div class="no-print">
+        <button class="btn-secondary btn-sm" id="toggleGuideBtn" type="button">📅 구글 캘린더 업로드 방법</button>
+      </div>
+    </header>
+
+    <section class="card no-print">
+      <div class="form-grid">
+        <div>
+          <label for="personName">이름</label>
+          <input type="text" id="personName" placeholder="예: 홍길동" />
+        </div>
+        <div>
+          <label for="birthDate">생년월일</label>
+          <input type="date" id="birthDate" />
+        </div>
+        <div>
+          <label for="baseDate">계산 기준일</label>
+          <input type="date" id="baseDate" />
+        </div>
+        <div>
+          <label for="targetDays">목표 일수</label>
+          <input type="number" id="targetDays" min="100" max="50000" step="100" value="30000" />
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" id="savePersonBtn" type="button">명단에 저장</button>
+        </div>
+      </div>
+
+      <div class="options-row">
+        <label class="check-label">
+          <input type="checkbox" id="includeNameInTitle" checked />
+          일정 제목에 이름 포함 <span id="titlePreview" style="color:var(--muted);font-weight:400;"></span>
+        </label>
+        <label class="check-label">
+          <input type="checkbox" id="includeDescription" checked />
+          설명에 나이(만·세)와 기념일 안내 넣기
+        </label>
+        <label class="check-label">
+          <input type="checkbox" id="icsAlarm" checked />
+          ICS 파일에 당일 오전 9시 알림 포함
+        </label>
+      </div>
+
+      <div class="saved-bar" id="savedBar" style="display:none;">
+        <span class="saved-bar-title">저장된 명단:</span>
+        <div id="savedChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+    </section>
+
+    <section id="resultArea">
+      <div class="kpi-grid">
+        <div class="kpi highlight">
+          <div class="kpi-label">현재까지 산 날</div>
+          <div class="kpi-value" id="kpiLived">-</div>
+          <div class="kpi-sub" id="kpiAge">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" id="kpiRemainLabel">30,000일까지 남은 날</div>
+          <div class="kpi-value" id="kpiRemaining">-</div>
+          <div class="kpi-sub" id="kpiPercent">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">다음 100일 기념일</div>
+          <div class="kpi-value" id="kpiNextDay">-</div>
+          <div class="kpi-sub" id="kpiNextDate">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" id="kpiGoalLabel">30,000일 되는 날</div>
+          <div class="kpi-value" id="kpiGoalDate">-</div>
+          <div class="kpi-sub" id="kpiGoalAge">-</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <strong id="progressTitle">인생 30,000일 여정</strong>
+            <span id="progressText" style="color:var(--accent);font-weight:700;">-</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width:0%;"></div>
+          </div>
+          <div class="progress-ticks" id="progressTicks">
+            <span>0일</span>
+            <span>10,000일 (약 27세)</span>
+            <span>20,000일 (약 55세)</span>
+            <span>30,000일 (약 82세)</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar no-print">
+          <div class="toolbar-group">
+            <div class="filter-pills" role="tablist" aria-label="기념일 간격 필터">
+              <button class="pill active" data-step="100" type="button">100일</button>
+              <button class="pill" data-step="500" type="button">500일</button>
+              <button class="pill" data-step="1000" type="button">1,000일</button>
+            </div>
+            <span id="countBadge" style="font-size:13px;color:var(--muted);font-weight:600;"></span>
+          </div>
+
+          <div class="toolbar-group">
+            <button class="btn-primary" id="downloadCsvBtn" type="button">구글 캘린더 CSV</button>
+            <button class="btn-outline" id="downloadIcsBtn" type="button">캘린더 ICS</button>
+            <button class="btn-secondary" id="printBtn" type="button">인쇄</button>
+          </div>
+        </div>
+
+        <div class="guide-box no-print" id="guideBox">
+          <strong>구글 캘린더에 한 번에 올리는 방법 (1분 완료)</strong>
+          <ol>
+            <li>위 <strong>[구글 캘린더 CSV]</strong> 버튼을 눌러 파일을 저장합니다. (기존 <code>3만 정성영.csv</code>와 동일한 형식)</li>
+            <li>아래 버튼으로 구글 캘린더 가져오기 화면을 엽니다. (<strong>설정 → 가져오기 및 내보내기 → 가져오기</strong>)</li>
+            <li>방금 저장한 CSV 파일을 선택하고, 넣을 캘린더(예: 새로 만든 <em>"3만일"</em> 전용 캘린더 추천)를 고른 뒤 <strong>가져오기</strong>를 누르면 끝입니다.</li>
+          </ol>
+          <a class="gcal-link" href="https://calendar.google.com/calendar/u/0/r/settings/export" target="_blank" rel="noopener noreferrer">
+            구글 캘린더 가져오기 페이지 열기 ↗
+          </a>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>일수</th>
+                <th>기념일 (요일)</th>
+                <th>남은 일수</th>
+                <th>나이 (세 / 만)</th>
+                <th class="no-print" style="text-align:right;">개별 등록</th>
+              </tr>
+            </thead>
+            <tbody id="milestoneBody"></tbody>
+          </table>
+        </div>
+        <p class="notice" id="csvNote"></p>
+      </section>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MS_PER_DAY = 86400000;
+    const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+    const STORAGE_KEY = 'ciachurch_30000_people_v1';
+
+    let currentStep = 100;
+    let currentMilestones = [];
+
+    const els = {
+      name: document.getElementById('personName'),
+      birth: document.getElementById('birthDate'),
+      base: document.getElementById('baseDate'),
+      target: document.getElementById('targetDays'),
+      includeName: document.getElementById('includeNameInTitle'),
+      includeDesc: document.getElementById('includeDescription'),
+      icsAlarm: document.getElementById('icsAlarm'),
+      titlePreview: document.getElementById('titlePreview'),
+      saveBtn: document.getElementById('savePersonBtn'),
+      savedBar: document.getElementById('savedBar'),
+      savedChips: document.getElementById('savedChips'),
+      kpiLived: document.getElementById('kpiLived'),
+      kpiAge: document.getElementById('kpiAge'),
+      kpiRemainLabel: document.getElementById('kpiRemainLabel'),
+      kpiRemaining: document.getElementById('kpiRemaining'),
+      kpiPercent: document.getElementById('kpiPercent'),
+      kpiNextDay: document.getElementById('kpiNextDay'),
+      kpiNextDate: document.getElementById('kpiNextDate'),
+      kpiGoalLabel: document.getElementById('kpiGoalLabel'),
+      kpiGoalDate: document.getElementById('kpiGoalDate'),
+      kpiGoalAge: document.getElementById('kpiGoalAge'),
+      progressTitle: document.getElementById('progressTitle'),
+      progressText: document.getElementById('progressText'),
+      progressFill: document.getElementById('progressFill'),
+      progressTicks: document.getElementById('progressTicks'),
+      countBadge: document.getElementById('countBadge'),
+      tbody: document.getElementById('milestoneBody'),
+      csvNote: document.getElementById('csvNote'),
+      downloadCsv: document.getElementById('downloadCsvBtn'),
+      downloadIcs: document.getElementById('downloadIcsBtn'),
+      printBtn: document.getElementById('printBtn'),
+      toggleGuide: document.getElementById('toggleGuideBtn'),
+      guideBox: document.getElementById('guideBox'),
+      toast: document.getElementById('toast'),
+    };
+
+    function todayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseUTC(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      if (!y || !m || !d) return null;
+      return Date.UTC(y, m - 1, d);
+    }
+
+    function formatISO(utcMs) {
+      const dt = new Date(utcMs);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatCompact(utcMs) {
+      return formatISO(utcMs).replace(/-/g, '');
+    }
+
+    function getWeekday(utcMs) {
+      return WEEKDAYS[new Date(utcMs).getUTCDay()];
+    }
+
+    function calcAges(birthMs, targetMs) {
+      const b = new Date(birthMs);
+      const t = new Date(targetMs);
+      const koreanAge = t.getUTCFullYear() - b.getUTCFullYear() + 1;
+      let intlAge = t.getUTCFullYear() - b.getUTCFullYear();
+      const beforeBirthday =
+        t.getUTCMonth() < b.getUTCMonth() ||
+        (t.getUTCMonth() === b.getUTCMonth() && t.getUTCDate() < b.getUTCDate());
+      if (beforeBirthday) intlAge -= 1;
+      return { koreanAge, intlAge };
+    }
+
+    function makeSubject(name, dayCount) {
+      const cleanName = name.trim();
+      if (els.includeName.checked && cleanName) {
+        return `${cleanName} ${dayCount}일`;
+      }
+      return `${dayCount}일`;
+    }
+
+    function makeDescription(name, dayCount, birthISO, ages) {
+      if (!els.includeDesc.checked) return '';
+      const cleanName = name.trim() || '소중한';
+      return `${cleanName} 생애 ${dayCount.toLocaleString()}일 기념일 (생일 ${birthISO} 기준, ${ages.koreanAge}세 / 만 ${ages.intlAge}세)`;
+    }
+
+    function escapeCsv(val) {
+      const str = String(val ?? '');
+      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function escapeIcs(val) {
+      return String(val ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\n/g, '\\n');
+    }
+
+    function makeGoogleCalUrl(subject, dateISO, description) {
+      const start = dateISO.replace(/-/g, '');
+      const endMs = parseUTC(dateISO) + MS_PER_DAY;
+      const end = formatCompact(endMs);
+      const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: subject,
+        dates: `${start}/${end}`,
+        details: description || `${subject} 기념일`,
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove('show'), 2400);
+    }
+
+    function render() {
+      const name = els.name.value.trim();
+      const birthISO = els.birth.value;
+      const baseISO = els.base.value || todayISO();
+      const targetDays = Math.max(100, Math.round((Number(els.target.value) || 30000) / 100) * 100);
+
+      els.titlePreview.textContent = els.includeName.checked && name
+        ? `(예: "${name} 17500일")`
+        : `(예: "17500일")`;
+
+      const birthMs = parseUTC(birthISO);
+      const baseMs = parseUTC(baseISO);
+      if (birthMs === null || baseMs === null) {
+        els.tbody.innerHTML = '<tr><td colspan="5" class="empty-state">생년월일과 기준일을 입력해 주세요.</td></tr>';
+        currentMilestones = [];
+        return;
+      }
+
+      const lived = Math.round((baseMs - birthMs) / MS_PER_DAY);
+      const remaining = targetDays - lived;
+      const pct = Math.max(0, Math.min(100, (lived / targetDays) * 100));
+      const nowAges = calcAges(birthMs, baseMs);
+      const goalMs = birthMs + targetDays * MS_PER_DAY;
+      const goalISO = formatISO(goalMs);
+      const goalAges = calcAges(birthMs, goalMs);
+
+      els.kpiLived.textContent = `${lived.toLocaleString()}일`;
+      els.kpiAge.textContent = `${nowAges.koreanAge}세 (만 ${nowAges.intlAge}세)`;
+      els.kpiRemainLabel.textContent = `${targetDays.toLocaleString()}일까지 남은 날`;
+      els.kpiRemaining.textContent = remaining >= 0 ? `${remaining.toLocaleString()}일` : `+${Math.abs(remaining).toLocaleString()}일`;
+      els.kpiPercent.textContent = remaining >= 0
+        ? `전체 여정의 ${pct.toFixed(1)}% 경과`
+        : `${targetDays.toLocaleString()}일을 지났습니다`;
+
+      // Next 100-day milestone strictly after base date (or >= base if exact? matching Excel: next multiple > lived)
+      const firstMilestone = Math.max(100, (Math.floor(Math.max(lived, 0) / 100) + 1) * 100);
+      const nextMs = birthMs + firstMilestone * MS_PER_DAY;
+      const nextDDay = Math.round((nextMs - baseMs) / MS_PER_DAY);
+
+      els.kpiNextDay.textContent = `${firstMilestone.toLocaleString()}일`;
+      els.kpiNextDate.textContent = `${formatISO(nextMs)} (${getWeekday(nextMs)}) · D-${nextDDay}`;
+      els.kpiGoalLabel.textContent = `${targetDays.toLocaleString()}일 되는 날`;
+      els.kpiGoalDate.textContent = goalISO;
+      els.kpiGoalAge.textContent = `${getWeekday(goalMs)}요일 · ${goalAges.koreanAge}세 (만 ${goalAges.intlAge}세)`;
+
+      els.progressTitle.textContent = `${name ? name + '님의 ' : ''}인생 ${targetDays.toLocaleString()}일 여정`;
+      els.progressText.textContent = `${pct.toFixed(1)}%`;
+      els.progressFill.style.width = `${pct}%`;
+
+      const tick1 = Math.round(targetDays / 3 / 100) * 100;
+      const tick2 = Math.round((targetDays * 2) / 3 / 100) * 100;
+      els.progressTicks.innerHTML = `
+        <span>0일</span>
+        <span>${tick1.toLocaleString()}일</span>
+        <span>${tick2.toLocaleString()}일</span>
+        <span>${targetDays.toLocaleString()}일</span>
+      `;
+
+      // Build milestone list up to targetDays
+      const all = [];
+      for (let d = firstMilestone; d <= targetDays; d += 100) {
+        const ms = birthMs + d * MS_PER_DAY;
+        const iso = formatISO(ms);
+        const ages = calcAges(birthMs, ms);
+        const diff = Math.round((ms - baseMs) / MS_PER_DAY);
+        all.push({
+          day: d,
+          ms,
+          iso,
+          weekday: getWeekday(ms),
+          diff,
+          ages,
+          subject: makeSubject(name, d),
+          description: makeDescription(name, d, birthISO, ages),
+          isGoal: d === targetDays,
+          isThousand: d % 1000 === 0,
+        });
+      }
+
+      // Filter by current step (always include targetDays goal)
+      currentMilestones = all.filter(item => item.day % currentStep === 0 || item.isGoal);
+      els.countBadge.textContent = `총 ${currentMilestones.length}개 일정`;
+
+      if (currentMilestones.length === 0) {
+        els.tbody.innerHTML = `<tr><td colspan="5" class="empty-state">목표 일수(${targetDays.toLocaleString()}일)를 이미 달성하셨습니다. 위 목표 일수를 35,000일 이상으로 늘려보세요.</td></tr>`;
+        els.csvNote.textContent = '';
+        return;
+      }
+
+      els.tbody.innerHTML = currentMilestones.map(item => {
+        const rowClass = item.isGoal ? 'goal' : (item.isThousand ? 'major' : '');
+        const badge = item.isGoal
+          ? `<span class="badge badge-accent">목표</span>`
+          : (item.day % 10000 === 0
+              ? `<span class="badge badge-gold">만일 단위</span>`
+              : (item.isThousand ? `<span class="badge badge-gold">천일</span>` : ''));
+        const gcalUrl = makeGoogleCalUrl(item.subject, item.iso, item.description);
+        return `
+          <tr class="${rowClass}">
+            <td><strong>${item.day.toLocaleString()}일</strong>${badge}</td>
+            <td>${item.iso} (${item.weekday})</td>
+            <td>D-${item.diff.toLocaleString()}</td>
+            <td>${item.ages.koreanAge}세 <span style="color:var(--muted);font-size:12px;">(만 ${item.ages.intlAge}세)</span></td>
+            <td class="no-print" style="text-align:right;">
+              <a class="gcal-link" href="${gcalUrl}" target="_blank" rel="noopener noreferrer">캘린더 추가 +</a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      els.csvNote.textContent = `내보내기 대상: ${currentMilestones[0].day.toLocaleString()}일(${currentMilestones[0].iso}) ~ ${currentMilestones[currentMilestones.length - 1].day.toLocaleString()}일(${currentMilestones[currentMilestones.length - 1].iso}), 총 ${currentMilestones.length}개 종일 일정`;
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveAndShareFile === 'function') {
+        window.AndroidBridge.saveAndShareFile(filename, content, mimeType);
+        return;
+      }
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      if (currentMilestones.length === 0) {
+        showToast('내보낼 일정이 없습니다.');
+        return;
+      }
+      const header = 'Subject,Start Date,Start Time,End Date,End Time,All Day Event,Description,Location,Private';
+      const rows = currentMilestones.map(m => [
+        escapeCsv(m.subject),
+        m.iso,
+        '',
+        m.iso,
+        '',
+        'TRUE',
+        escapeCsv(m.description),
+        '',
+        ''
+      ].join(','));
+      const csv = '\uFEFF' + [header, ...rows].join('\r\n');
+      const name = els.name.value.trim() || '인생';
+      downloadFile(`3만 ${name}.csv`, csv, 'text/csv;charset=utf-8;');
+      els.guideBox.classList.add('open');
+      showToast(`3만 ${name}.csv 저장 완료 (${currentMilestones.length}개 일정)`);
+    }
+
+    function exportICS() {
+      if (currentMilestones.length === 0) {
+        showToast('내보낼 일정이 없습니다.');
+        return;
+      }
+      const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const withAlarm = els.icsAlarm.checked;
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//CIA-Church//30000DaysCalculator//KO',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        `X-WR-CALNAME:${escapeIcs((els.name.value.trim() || '나') + '의 3만일')}`
+      ];
+
+      currentMilestones.forEach(m => {
+        const dtStart = m.iso.replace(/-/g, '');
+        const dtEnd = formatCompact(m.ms + MS_PER_DAY);
+        lines.push('BEGIN:VEVENT');
+        lines.push(`UID:3man-${m.day}-${dtStart}@ciachurch.local`);
+        lines.push(`DTSTAMP:${nowStamp}`);
+        lines.push(`DTSTART;VALUE=DATE:${dtStart}`);
+        lines.push(`DTEND;VALUE=DATE:${dtEnd}`);
+        lines.push(`SUMMARY:${escapeIcs(m.subject)}`);
+        if (m.description) lines.push(`DESCRIPTION:${escapeIcs(m.description)}`);
+        if (withAlarm) {
+          lines.push('BEGIN:VALARM');
+          lines.push('ACTION:DISPLAY');
+          lines.push(`DESCRIPTION:${escapeIcs(m.subject)}`);
+          lines.push('TRIGGER:PT9H');
+          lines.push('END:VALARM');
+        }
+        lines.push('END:VEVENT');
+      });
+
+      lines.push('END:VCALENDAR');
+      const name = els.name.value.trim() || '인생';
+      downloadFile(`3만 ${name}.ics`, lines.join('\r\n'), 'text/calendar;charset=utf-8;');
+      showToast(`3만 ${name}.ics 저장 완료 (${currentMilestones.length}개 일정)`);
+    }
+
+    // Saved people management (localStorage)
+    function loadPeople() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function savePeople(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderSavedPeople();
+    }
+
+    function renderSavedPeople() {
+      const list = loadPeople();
+      if (list.length === 0) {
+        els.savedBar.style.display = 'none';
+        return;
+      }
+      els.savedBar.style.display = 'flex';
+      els.savedChips.innerHTML = list.map((p, idx) => `
+        <span class="chip">
+          <button class="chip-select" type="button" data-idx="${idx}">${p.name} <span style="color:var(--muted);font-size:12px;">(${p.birth})</span></button>
+          <button class="chip-del" type="button" data-del="${idx}" aria-label="삭제">×</button>
+        </span>
+      `).join('');
+
+      els.savedChips.querySelectorAll('[data-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = list[Number(btn.dataset.idx)];
+          if (!p) return;
+          els.name.value = p.name;
+          els.birth.value = p.birth;
+          render();
+          showToast(`${p.name}님 불러옴`);
+        });
+      });
+
+      els.savedChips.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.del);
+          list.splice(idx, 1);
+          savePeople(list);
+        });
+      });
+    }
+
+    // Event listeners
+    [els.name, els.birth, els.base, els.target, els.includeName, els.includeDesc].forEach(el => {
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+
+    document.querySelectorAll('.pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentStep = Number(btn.dataset.step);
+        render();
+      });
+    });
+
+    els.saveBtn.addEventListener('click', () => {
+      const name = els.name.value.trim();
+      const birth = els.birth.value;
+      if (!name || !birth) {
+        showToast('이름과 생년월일을 입력해 주세요.');
+        return;
+      }
+      const list = loadPeople();
+      const existing = list.findIndex(p => p.name === name && p.birth === birth);
+      if (existing >= 0) {
+        showToast('이미 저장된 명단입니다.');
+        return;
+      }
+      list.push({ name, birth });
+      savePeople(list);
+      showToast(`${name}님을 명단에 저장했습니다.`);
+    });
+
+    els.downloadCsv.addEventListener('click', exportCSV);
+    els.downloadIcs.addEventListener('click', exportICS);
+    els.printBtn.addEventListener('click', () => window.print());
+    els.toggleGuide.addEventListener('click', () => els.guideBox.classList.toggle('open'));
+
+    // Init
+    els.base.value = todayISO();
+    renderSavedPeople();
+    render();
+  </script>
+</body>
+</html>
